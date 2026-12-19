@@ -39,14 +39,18 @@ function ScrollManager() {
 
 function AppShell() {
   const { skyPaused } = useSite();
-  const [debugOpen, setDebugOpen] = useState<boolean>(() => {
-    try {
-      return new URLSearchParams(window.location.search).get('debug') === 'orbit';
-    } catch {
-      return false;
-    }
-  });
+  const [debugOpen, setDebugOpen] = useState<boolean>(false);
   const [orbitDebug, setOrbitDebug] = useState<OrbitDebugState>(DEFAULT_ORBIT_DEBUG);
+
+  useEffect(() => {
+    try {
+      if (new URLSearchParams(window.location.search).get('debug') === 'orbit') {
+        setDebugOpen(true);
+      }
+    } catch {
+      // ignore URL parsing errors
+    }
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {

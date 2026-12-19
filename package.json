@@ -6,7 +6,7 @@
   "packageManager": "pnpm@12.29.0",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir .ssr-tmp && node scripts/prerender.mjs && rm -rf .ssr-tmp",
     "preview": "vite preview"
   },
   "dependencies": {

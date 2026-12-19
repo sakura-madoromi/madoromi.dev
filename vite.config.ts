@@ -123,21 +123,68 @@ function rssFeedPlugin(): Plugin {
   };
 }
 
-export default defineConfig({
-  plugins: [react(), rssFeedPlugin()],
+function inlineEntryCssPlugin(): Plugin {
+  let outDir = 'dist';
+  let rootDir = process.cwd();
+  return {
+    name: 'madoromi-inline-entry-css',
+    apply: 'build',
+    configResolved(config) {
+      rootDir = config.root;
+      outDir = config.build.outDir;
+    },
+    closeBundle() {
+      const distDir = path.resolve(rootDir, outDir);
+      const htmlPath = path.join(distDir, 'index.html');
+      if (!fs.existsSync(htmlPath)) return;
+
+      let html = fs.readFileSync(htmlPath, 'utf-8');
+      const linkRe = /<link\s+rel="stylesheet"[^>]*href="(\/assets\/index-[^"]+\.css)"[^>]*>/g;
+      let match: RegExpExecArray | null;
+      const toDelete: string[] = [];
+
+      while ((match = linkRe.exec(html)) !== null) {
+        const href = match[1];
+        const cssFile = path.join(distDir, href.replace(/^\//, ''));
+        if (fs.existsSync(cssFile)) {
+          const css = fs.readFileSync(cssFile, 'utf-8');
+          html = html.replace(match[0], `<style>${css}</style>`);
+          toDelete.push(cssFile);
+        }
+      }
+
+      if (toDelete.length > 0) {
+        fs.writeFileSync(htmlPath, html, 'utf-8');
+        for (const f of toDelete) {
+          fs.rmSync(f, { force: true });
+        }
+      }
+    },
+  };
+}
+
+export default defineConfig(({ isSsrBuild }) => ({
+  plugins: isSsrBuild ? [react()] : [react(), rssFeedPlugin(), inlineEntryCssPlugin()],
   build: {
     target: 'es2022',
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          if (id.includes('node_modules/react') || id.includes('node_modules/scheduler')) {
-            return 'react-vendor';
-          }
-          if (id.includes('node_modules/marked') || id.includes('node_modules/highlight.js')) {
-            return 'markdown';
-          }
-        },
-      },
-    },
+    ...(isSsrBuild
+      ? {}
+      : {
+          rollupOptions: {
+            output: {
+              manualChunks(id) {
+                if (id.includes('node_modules/react') || id.includes('node_modules/scheduler')) {
+                  return 'react-vendor';
+                }
+                if (
+                  id.includes('node_modules/marked') ||
+                  id.includes('node_modules/highlight.js')
+                ) {
+                  return 'markdown';
+                }
+              },
+            },
+          },
+        }),
   },
-});
+}));

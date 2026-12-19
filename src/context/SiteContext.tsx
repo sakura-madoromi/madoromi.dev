@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Locale } from '../data/profile';
 
 interface SiteContextValue {
@@ -12,19 +12,27 @@ interface SiteContextValue {
 const SiteContext = createContext<SiteContextValue | null>(null);
 
 export function SiteProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(() => {
+  // Always start in 'zh' so client hydration matches SSG HTML with zero mismatch
+  const [locale, setLocaleState] = useState<Locale>('zh');
+  const [skyPaused, setSkyPaused] = useState<boolean>(false);
+  const loadedSavedLocale = useRef(false);
+
+  useEffect(() => {
     try {
       const saved = localStorage.getItem('madoromi-locale');
-      return saved === 'en' || saved === 'zh' ? saved : 'zh';
+      if (saved === 'en' || saved === 'zh') {
+        setLocaleState(saved);
+      }
     } catch {
-      return 'zh';
+      // ignore storage errors
+    } finally {
+      loadedSavedLocale.current = true;
     }
-  });
-
-  const [skyPaused, setSkyPaused] = useState<boolean>(false);
+  }, []);
 
   useEffect(() => {
     document.documentElement.lang = locale === 'zh' ? 'zh-CN' : 'en';
+    if (!loadedSavedLocale.current) return;
     try {
       localStorage.setItem('madoromi-locale', locale);
     } catch {

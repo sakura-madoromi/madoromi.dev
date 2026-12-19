@@ -1,4 +1,5 @@
 node_modules
 dist
+.ssr-tmp
 .DS_Store
 *.local
