@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="nebula-sakura" cx="76%" cy="34%" r="52%">
+      <stop offset="0%" stop-color="#e6a4b5" stop-opacity="0.22"/>
+      <stop offset="48%" stop-color="#96c4ea" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#0b0e16" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="nebula-orbit" cx="18%" cy="82%" r="48%">
+      <stop offset="0%" stop-color="#96c4ea" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#0b0e16" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="orbit-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f2edf6" stop-opacity="0.06"/>
+      <stop offset="52%" stop-color="#e6a4b5" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#96c4ea" stop-opacity="0.12"/>
+    </linearGradient>
+    <linearGradient id="meteor-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f4c2cf" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#fff0f5" stop-opacity="0.88"/>
+    </linearGradient>
+    <clipPath id="pride-clip">
+      <rect x="234" y="-17" width="26" height="16" rx="4"/>
+    </clipPath>
+  </defs>
+
+  <!-- Base deep starry night sky -->
+  <rect width="1200" height="630" fill="#0b0e16"/>
+  <rect width="1200" height="630" fill="url(#nebula-sakura)"/>
+  <rect width="1200" height="630" fill="url(#nebula-orbit)"/>
+
+  <!-- Subtle outer architectural frame -->
+  <rect x="34" y="34" width="1132" height="562" rx="22" fill="none" stroke="#e6a4b5" stroke-opacity="0.14" stroke-width="1"/>
+
+  <!-- Scattered stars -->
+  <g fill="#f2edf6">
+    <circle cx="136" cy="112" r="1.4" opacity="0.5"/>
+    <circle cx="268" cy="84" r="1.1" opacity="0.35"/>
+    <circle cx="442" cy="128" r="1.5" opacity="0.45"/>
+    <circle cx="598" cy="78" r="1.2" opacity="0.38"/>
+    <circle cx="712" cy="156" r="1.3" opacity="0.42"/>
+    <circle cx="1054" cy="118" r="1.6" opacity="0.52"/>
+    <circle cx="1102" cy="242" r="1.2" opacity="0.36"/>
+    <circle cx="1028" cy="492" r="1.5" opacity="0.45"/>
+    <circle cx="668" cy="526" r="1.2" opacity="0.32"/>
+    <circle cx="384" cy="536" r="1.1" opacity="0.3"/>
+    <circle cx="182" cy="488" r="1.4" opacity="0.42"/>
+  </g>
+  <g fill="#e6a4b5">
+    <circle cx="332" cy="154" r="1.4" opacity="0.52"/>
+    <circle cx="842" cy="96" r="1.6" opacity="0.58"/>
+    <circle cx="1122" cy="396" r="1.4" opacity="0.46"/>
+    <circle cx="540" cy="484" r="1.2" opacity="0.38"/>
+  </g>
+  <g fill="#96c4ea">
+    <circle cx="496" cy="96" r="1.3" opacity="0.48"/>
+    <circle cx="764" cy="442" r="1.5" opacity="0.44"/>
+    <circle cx="242" cy="544" r="1.3" opacity="0.4"/>
+  </g>
+
+  <!-- 4-point starlight glints -->
+  <g fill="#f2edf6" opacity="0.78">
+    <path d="M 656 120 Q 658 128 666 130 Q 658 132 656 140 Q 654 132 646 130 Q 654 128 656 120 Z"/>
+  </g>
+  <g fill="#e6a4b5" opacity="0.82">
+    <path d="M 1038 164 Q 1040 170 1046 172 Q 1040 174 1038 180 Q 1036 174 1030 172 Q 1036 170 1038 164 Z"/>
+  </g>
+  <g fill="#e8c488" opacity="0.65">
+    <path d="M 812 486 Q 813.5 491 818.5 492.5 Q 813.5 494 812 499 Q 810.5 494 805.5 492.5 Q 810.5 491 812 486 Z"/>
+  </g>
+
+  <!-- Subtle shooting star -->
+  <line x1="888" y1="78" x2="774" y2="146" stroke="url(#meteor-grad)" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- Orbital & lunar geometry (right side) -->
+  <g transform="translate(918, 315)">
+    <circle r="172" fill="none" stroke="#b9b1c6" stroke-opacity="0.14" stroke-width="1.1" stroke-dasharray="3.5 10"/>
+    <ellipse rx="236" ry="66" transform="rotate(-18)" fill="none" stroke="url(#orbit-stroke)" stroke-width="1.5"/>
+    <ellipse rx="146" ry="42" transform="rotate(27)" fill="none" stroke="#96c4ea" stroke-opacity="0.22" stroke-width="1.1"/>
+    <!-- Lunar body -->
+    <circle r="68" fill="#0d111b" stroke="#e6a4b5" stroke-opacity="0.45" stroke-width="1.4"/>
+    <path d="M 14 -66 A 68 68 0 0 1 46 50 A 56 56 0 0 0 14 -66 Z" fill="#e6a4b5" fill-opacity="0.24"/>
+    <!-- Orbit probes -->
+    <circle cx="-200" cy="64" r="4" fill="#f4c2cf"/>
+    <circle cx="-200" cy="64" r="11" fill="#e6a4b5" fill-opacity="0.2"/>
+    <circle cx="118" cy="54" r="2.8" fill="#96c4ea"/>
+  </g>
+
+  <!-- Subtle drifting sakura petals -->
+  <g fill="#e6a4b5">
+    <path d="M 744 214 C 752 204, 766 206, 762 220 C 756 226, 746 224, 744 214 Z" opacity="0.34"/>
+    <path d="M 862 478 C 869 470, 880 472, 876 484 C 871 488, 864 486, 862 478 Z" opacity="0.28"/>
+    <path d="M 1094 282 C 1100 274, 1110 276, 1107 286 C 1102 290, 1096 288, 1094 282 Z" opacity="0.24"/>
+  </g>
+
+  <!-- Left editorial typography -->
+  <g transform="translate(96, 132)">
+    <!-- Handle & subtle bi pride flag (40/20/40) -->
+    <text x="0" y="0" fill="#e6a4b5" font-family="JetBrains Mono, monospace" font-size="22" font-weight="500">@sakura-madoromi</text>
+    <g clip-path="url(#pride-clip)">
+      <rect x="234" y="-17" width="26" height="6.4" fill="#e58eb2"/>
+      <rect x="234" y="-10.6" width="26" height="3.2" fill="#b59de2"/>
+      <rect x="234" y="-7.4" width="26" height="6.4" fill="#83b4eb"/>
+    </g>
+
+    <!-- Display Name -->
+    <text x="0" y="128" fill="#f2edf6" font-family="DejaVu Serif, Georgia, serif" font-size="76" font-weight="700" letter-spacing="-1.5">Sakura Madoromi</text>
+
+    <!-- Epigraph -->
+    <line x1="0" y1="176" x2="36" y2="176" stroke="#e8c488" stroke-width="1.6" stroke-opacity="0.8"/>
+    <text x="52" y="184" fill="#e8c488" font-family="DejaVu Serif, Georgia, serif" font-size="28" font-style="italic">Face the Fear, Build the Future.</text>
+
+    <!-- Quiet descriptor -->
+    <text x="0" y="254" fill="#b9b1c6" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="24">Rust system tools, Linux desktop, and local AI.</text>
+
+    <!-- Bottom domain & stack anchor -->
+    <line x1="0" y1="354" x2="540" y2="354" stroke="#e6a4b5" stroke-opacity="0.18" stroke-width="1"/>
+    <text x="0" y="400" fill="#f2edf6" font-family="JetBrains Mono, monospace" font-size="22" font-weight="500">madoromi.dev</text>
+    <text x="206" y="400" fill="#8a819b" font-family="JetBrains Mono, monospace" font-size="20">Rust · Linux · AI / NLP · Notes</text>
+  </g>
+</svg>
