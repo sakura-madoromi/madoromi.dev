@@ -38,7 +38,7 @@ function ScrollManager() {
 }
 
 function AppShell() {
-  const { theme, skyPaused } = useSite();
+  const { skyPaused } = useSite();
   const [debugOpen, setDebugOpen] = useState<boolean>(() => {
     try {
       return new URLSearchParams(window.location.search).get('debug') === 'orbit';
@@ -61,7 +61,7 @@ function AppShell() {
 
   return (
     <>
-      <StarfieldCanvas theme={theme} paused={skyPaused} orbitDebug={orbitDebug} />
+      <StarfieldCanvas paused={skyPaused} orbitDebug={orbitDebug} />
       <div className="app-shell">
         <ScrollManager />
         <Navbar />

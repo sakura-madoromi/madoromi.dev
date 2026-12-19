@@ -1,10 +1,10 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Moon, Pause, Play, Sun, Languages } from 'lucide-react';
+import { Pause, Play, Languages } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 import { PROFILE, UI_COPY } from '../data/profile';
 
 export function Navbar() {
-  const { locale, toggleLocale, theme, toggleTheme, skyPaused, toggleSkyPaused } = useSite();
+  const { locale, toggleLocale, skyPaused, toggleSkyPaused } = useSite();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -81,28 +81,6 @@ export function Navbar() {
             >
               <Languages size={14} strokeWidth={1.7} />
               <span>{locale === 'zh' ? 'EN' : '中'}</span>
-            </button>
-
-            <button
-              type="button"
-              className="icon-btn"
-              onClick={toggleTheme}
-              title={
-                theme === 'dark'
-                  ? UI_COPY.controls.switchThemeToLight[locale]
-                  : UI_COPY.controls.switchThemeToDark[locale]
-              }
-              aria-label={
-                theme === 'dark'
-                  ? UI_COPY.controls.switchThemeToLight[locale]
-                  : UI_COPY.controls.switchThemeToDark[locale]
-              }
-            >
-              {theme === 'dark' ? (
-                <Sun size={15} strokeWidth={1.7} />
-              ) : (
-                <Moon size={15} strokeWidth={1.7} />
-              )}
             </button>
 
             <button

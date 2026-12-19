@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react';
 import { DEFAULT_ORBIT_DEBUG, type OrbitDebugState } from './orbitDebugTypes';
 
 interface StarfieldCanvasProps {
-  theme: 'dark' | 'light';
   paused: boolean;
   orbitDebug?: OrbitDebugState;
 }
@@ -75,7 +74,6 @@ uniform vec2 uResolution;
 uniform vec2 uTexSize;
 uniform float uTime;
 uniform vec2 uPointer;
-uniform float uTheme;
 
 void main() {
   vec2 uv = vUv;
@@ -98,12 +96,7 @@ void main() {
   float glowPulse = 0.96 + 0.04 * sin(uTime * 0.25 + uv.x * 2.2 - uv.y * 1.4);
   darkCol *= glowPulse;
 
-  vec3 dayBase = mix(vec3(0.966, 0.956, 0.978), vec3(0.988, 0.983, 0.994), uv.y);
-  float nebLuma = dot(darkCol, vec3(0.36, 0.44, 0.20));
-  vec3 daySakura = mix(vec3(0.78, 0.86, 0.95), vec3(0.93, 0.77, 0.84), clamp(uv.x * 1.15, 0.0, 1.0));
-  vec3 lightCol = mix(dayBase, daySakura, smoothstep(0.04, 0.36, nebLuma) * 0.45);
-
-  gl_FragColor = vec4(mix(darkCol, lightCol, uTheme), 1.0);
+  gl_FragColor = vec4(darkCol, 1.0);
 }
 `;
 
@@ -150,8 +143,6 @@ void main() {
 const STAR_FRAG_SRC = `
 precision mediump float;
 
-uniform float uTheme;
-
 varying float vAlpha;
 varying float vTint;
 varying float vSpiky;
@@ -176,7 +167,7 @@ void main() {
   else if (vTint < 0.66) col = vec3(0.72, 0.87, 1.00);
   else if (vTint < 0.80) col = vec3(1.00, 0.90, 0.72);
 
-  float intensity = (core + halo + crossGlint) * vAlpha * (1.0 - uTheme * 0.88);
+  float intensity = (core + halo + crossGlint) * vAlpha;
   if (intensity < 0.004) discard;
   gl_FragColor = vec4(col, intensity);
 }
@@ -259,8 +250,6 @@ void main() {
 const SWARM_FRAG_SRC = `
 precision mediump float;
 
-uniform float uTheme;
-
 varying float vAlpha;
 varying float vTint;
 varying float vIsCore;
@@ -270,8 +259,6 @@ void main() {
   vec2 p = gl_PointCoord - 0.5;
   float d = length(p);
   if (d > 0.5) discard;
-
-  float nightVisibility = 1.0 - uTheme * 0.92;
 
   if (vIsCore > 0.5) {
     float core = exp(-d * 19.0);
@@ -285,7 +272,7 @@ void main() {
     vec3 col = mix(vec3(0.94, 0.64, 0.76), vec3(1.00, 0.85, 0.66), smoothstep(0.36, 0.08, d));
     col = mix(col, vec3(1.00, 0.96, 0.95), smoothstep(0.11, 0.0, d));
 
-    float a = (core * 0.95 + innerHalo + outerCorona + rays) * vAlpha * nightVisibility;
+    float a = (core * 0.95 + innerHalo + outerCorona + rays) * vAlpha;
     if (a < 0.003) discard;
     gl_FragColor = vec4(col, a);
     return;
@@ -297,7 +284,7 @@ void main() {
   vec3 col = mix(vec3(1.00, 0.87, 0.68), vec3(1.00, 0.74, 0.85), vTint);
   col = mix(col, vec3(1.00, 0.98, 0.99), vGlint * 0.6);
 
-  float a = (core * 0.95 + glow) * vAlpha * nightVisibility;
+  float a = (core * 0.95 + glow) * vAlpha;
   if (a < 0.004) discard;
   gl_FragColor = vec4(col, a);
 }
@@ -359,7 +346,6 @@ void main() {
 const PLANET_FRAG_SRC = `
 precision mediump float;
 
-uniform float uTheme;
 uniform float uTime;
 uniform float uNightDetail;
 
@@ -400,7 +386,6 @@ void main() {
   float d = length(p);
   if (d > 0.5) discard;
 
-  float nightVisibility = 1.0 - uTheme * 0.92;
   vec3 lightDir = normalize(vLightDir);
 
   // 2.0: Earth
@@ -411,7 +396,7 @@ void main() {
     if (d > bodyR) {
       float sunSide = smoothstep(-0.2, 0.65, dot(normalize(vec3(p, 0.1)), lightDir));
       float atmo = exp(-max(d - bodyR, 0.0) * 16.0) * (0.14 + 0.36 * sunSide) * smoothstep(0.5, bodyR, d);
-      float a = atmo * vAlpha * nightVisibility;
+      float a = atmo * vAlpha;
       if (a < 0.004) discard;
       gl_FragColor = vec4(atmoCol, a);
       return;
@@ -454,7 +439,7 @@ void main() {
     vec3 nightCol = vec3(0.022, 0.036, 0.082) + nightBase + atmoCol * fresnel * 0.22 + vec3(1.00, 0.80, 0.46) * cities * 0.82;
 
     float edgeAA = smoothstep(bodyR, bodyR - 0.032, d);
-    gl_FragColor = vec4(mix(nightCol, dayCol, day), edgeAA * vAlpha * nightVisibility);
+    gl_FragColor = vec4(mix(nightCol, dayCol, day), edgeAA * vAlpha);
     return;
   }
 
@@ -463,7 +448,7 @@ void main() {
     float bodyR = 0.39;
     if (d > bodyR) {
       float halo = exp(-max(d - bodyR, 0.0) * 16.0) * 0.22 * smoothstep(0.5, bodyR, d);
-      float a = halo * vAlpha * nightVisibility;
+      float a = halo * vAlpha;
       if (a < 0.004) discard;
       gl_FragColor = vec4(vec3(0.95, 0.92, 0.87), a);
       return;
@@ -494,7 +479,7 @@ void main() {
     vec3 earthshine = lunarAlbedo * vec3(0.76, 0.86, 1.00) * uNightDetail;
 
     float edgeAA = smoothstep(bodyR, bodyR - 0.05, d);
-    gl_FragColor = vec4(mix(vec3(0.035, 0.04, 0.065) + earthshine, dayMoon, lit), edgeAA * vAlpha * nightVisibility);
+    gl_FragColor = vec4(mix(vec3(0.035, 0.04, 0.065) + earthshine, dayMoon, lit), edgeAA * vAlpha);
     return;
   }
 
@@ -503,7 +488,7 @@ void main() {
     float bodyR = 0.39;
     if (d > bodyR) {
       float halo = exp(-max(d - bodyR, 0.0) * 18.0) * 0.18 * smoothstep(0.5, bodyR, d);
-      float a = halo * vAlpha * nightVisibility;
+      float a = halo * vAlpha;
       if (a < 0.004) discard;
       gl_FragColor = vec4(vec3(0.84, 0.78, 0.72), a);
       return;
@@ -522,7 +507,7 @@ void main() {
     vec3 nightCol = vec3(0.03, 0.03, 0.045) + surf * (uNightDetail * 0.55);
 
     float edgeAA = smoothstep(bodyR, bodyR - 0.05, d);
-    gl_FragColor = vec4(mix(nightCol, dayCol, lit), edgeAA * vAlpha * nightVisibility);
+    gl_FragColor = vec4(mix(nightCol, dayCol, lit), edgeAA * vAlpha);
     return;
   }
 
@@ -534,7 +519,7 @@ void main() {
     if (d > bodyR) {
       float sunSide = smoothstep(-0.2, 0.65, dot(normalize(vec3(p, 0.1)), lightDir));
       float atmo = exp(-max(d - bodyR, 0.0) * 14.0) * (0.16 + 0.38 * sunSide) * smoothstep(0.5, bodyR, d);
-      float a = atmo * vAlpha * nightVisibility;
+      float a = atmo * vAlpha;
       if (a < 0.004) discard;
       gl_FragColor = vec4(atmoCol, a);
       return;
@@ -556,7 +541,7 @@ void main() {
     vec3 nightCol = vec3(0.04, 0.035, 0.045) + surf * (uNightDetail * 0.65) + atmoCol * fresnel * 0.20;
 
     float edgeAA = smoothstep(bodyR, bodyR - 0.035, d);
-    gl_FragColor = vec4(mix(nightCol, dayCol, day), edgeAA * vAlpha * nightVisibility);
+    gl_FragColor = vec4(mix(nightCol, dayCol, day), edgeAA * vAlpha);
     return;
   }
 
@@ -567,7 +552,7 @@ void main() {
   if (d > bodyR) {
     float sunSide = smoothstep(-0.2, 0.65, dot(normalize(vec3(p, 0.1)), lightDir));
     float atmo = exp(-max(d - bodyR, 0.0) * 16.0) * (0.10 + 0.26 * sunSide) * smoothstep(0.5, bodyR, d);
-    float a = atmo * vAlpha * nightVisibility;
+    float a = atmo * vAlpha;
     if (a < 0.004) discard;
     gl_FragColor = vec4(atmoCol, a);
     return;
@@ -594,7 +579,7 @@ void main() {
   vec3 nightCol = vec3(0.035, 0.022, 0.032) + surf * (uNightDetail * 0.62) + atmoCol * fresnel * 0.14;
 
   float edgeAA = smoothstep(bodyR, bodyR - 0.04, d);
-  gl_FragColor = vec4(mix(nightCol, dayCol, day), edgeAA * vAlpha * nightVisibility);
+  gl_FragColor = vec4(mix(nightCol, dayCol, day), edgeAA * vAlpha);
 }
 `;
 
@@ -706,17 +691,11 @@ function buildDysonSwarmData(): { data: Float32Array; swarmCount: number } {
   return { data, swarmCount };
 }
 
-export function StarfieldCanvas({ theme, paused, orbitDebug }: StarfieldCanvasProps) {
+export function StarfieldCanvas({ paused, orbitDebug }: StarfieldCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const themeTargetRef = useRef<number>(theme === 'dark' ? 0 : 1);
   const pausedRef = useRef<boolean>(paused);
   const debugRef = useRef<OrbitDebugState>(orbitDebug ?? DEFAULT_ORBIT_DEBUG);
   const wakeRef = useRef<((markPlanetsDirty?: boolean) => void) | null>(null);
-
-  useEffect(() => {
-    themeTargetRef.current = theme === 'dark' ? 0 : 1;
-    wakeRef.current?.(false);
-  }, [theme]);
 
   useEffect(() => {
     pausedRef.current = paused;
@@ -809,7 +788,6 @@ export function StarfieldCanvas({ theme, paused, orbitDebug }: StarfieldCanvasPr
     const bgUTexSize = gl.getUniformLocation(bgProg, 'uTexSize');
     const bgUTime = gl.getUniformLocation(bgProg, 'uTime');
     const bgUPtr = gl.getUniformLocation(bgProg, 'uPointer');
-    const bgUTheme = gl.getUniformLocation(bgProg, 'uTheme');
 
     const starAPos = gl.getAttribLocation(starProg, 'aStarPos');
     const starAProps = gl.getAttribLocation(starProg, 'aStarProps');
@@ -817,7 +795,6 @@ export function StarfieldCanvas({ theme, paused, orbitDebug }: StarfieldCanvasPr
     const starUTime = gl.getUniformLocation(starProg, 'uTime');
     const starUPtr = gl.getUniformLocation(starProg, 'uPointer');
     const starUDpr = gl.getUniformLocation(starProg, 'uDpr');
-    const starUTheme = gl.getUniformLocation(starProg, 'uTheme');
 
     const swarmAOrbit = gl.getAttribLocation(swarmProg, 'aOrbit');
     const swarmAIncl = gl.getAttribLocation(swarmProg, 'aIncl');
@@ -826,7 +803,6 @@ export function StarfieldCanvas({ theme, paused, orbitDebug }: StarfieldCanvasPr
     const swarmUTime = gl.getUniformLocation(swarmProg, 'uTime');
     const swarmUPtr = gl.getUniformLocation(swarmProg, 'uPointer');
     const swarmUDpr = gl.getUniformLocation(swarmProg, 'uDpr');
-    const swarmUTheme = gl.getUniformLocation(swarmProg, 'uTheme');
     const swarmUViewAngles = gl.getUniformLocation(swarmProg, 'uViewAngles');
 
     const planetAPos = gl.getAttribLocation(planetProg, 'aBodyPos');
@@ -835,7 +811,6 @@ export function StarfieldCanvas({ theme, paused, orbitDebug }: StarfieldCanvasPr
     const planetUPtr = gl.getUniformLocation(planetProg, 'uPointer');
     const planetUDpr = gl.getUniformLocation(planetProg, 'uDpr');
     const planetUViewAngles = gl.getUniformLocation(planetProg, 'uViewAngles');
-    const planetUTheme = gl.getUniformLocation(planetProg, 'uTheme');
     const planetUTime = gl.getUniformLocation(planetProg, 'uTime');
     const planetUNight = gl.getUniformLocation(planetProg, 'uNightDetail');
 
@@ -875,7 +850,6 @@ export function StarfieldCanvas({ theme, paused, orbitDebug }: StarfieldCanvasPr
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
-    let currentTheme = themeTargetRef.current;
     let time = 6.0;
     let viewW = 1;
     let viewH = 1;
@@ -985,60 +959,54 @@ export function StarfieldCanvas({ theme, paused, orbitDebug }: StarfieldCanvasPr
       gl.uniform2f(bgUTexSize, texW, texH);
       gl.uniform1f(bgUTime, time);
       gl.uniform2f(bgUPtr, pointer.x, pointer.y);
-      gl.uniform1f(bgUTheme, currentTheme);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-      if (currentTheme < 0.98) {
-        gl.enable(gl.BLEND);
-        gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
 
-        // Pass 2: 520 3D drifting starfield points
-        gl.useProgram(starProg);
-        setAttribMask(starAttribMask);
-        gl.bindBuffer(gl.ARRAY_BUFFER, starBuf);
-        gl.vertexAttribPointer(starAPos, 3, gl.FLOAT, false, 24, 0);
-        gl.vertexAttribPointer(starAProps, 3, gl.FLOAT, false, 24, 12);
+      // Pass 2: 520 3D drifting starfield points
+      gl.useProgram(starProg);
+      setAttribMask(starAttribMask);
+      gl.bindBuffer(gl.ARRAY_BUFFER, starBuf);
+      gl.vertexAttribPointer(starAPos, 3, gl.FLOAT, false, 24, 0);
+      gl.vertexAttribPointer(starAProps, 3, gl.FLOAT, false, 24, 12);
 
-        gl.uniform2f(starURes, viewW, viewH);
-        gl.uniform1f(starUTime, time);
-        gl.uniform2f(starUPtr, pointer.x, pointer.y);
-        gl.uniform1f(starUDpr, dpr);
-        gl.uniform1f(starUTheme, currentTheme);
-        gl.drawArrays(gl.POINTS, 0, STAR_COUNT);
+      gl.uniform2f(starURes, viewW, viewH);
+      gl.uniform1f(starUTime, time);
+      gl.uniform2f(starUPtr, pointer.x, pointer.y);
+      gl.uniform1f(starUDpr, dpr);
+      gl.drawArrays(gl.POINTS, 0, STAR_COUNT);
 
-        // Pass 3: Sun + 1,150 Dyson Swarm solar sails (dedicated lean shader)
-        gl.useProgram(swarmProg);
-        setAttribMask(swarmAttribMask);
-        gl.bindBuffer(gl.ARRAY_BUFFER, swarmBuf);
-        gl.vertexAttribPointer(swarmAOrbit, 4, gl.FLOAT, false, 40, 0);
-        gl.vertexAttribPointer(swarmAIncl, 4, gl.FLOAT, false, 40, 16);
-        gl.vertexAttribPointer(swarmAVisual, 2, gl.FLOAT, false, 40, 32);
+      // Pass 3: Sun + 1,150 Dyson Swarm solar sails (dedicated lean shader)
+      gl.useProgram(swarmProg);
+      setAttribMask(swarmAttribMask);
+      gl.bindBuffer(gl.ARRAY_BUFFER, swarmBuf);
+      gl.vertexAttribPointer(swarmAOrbit, 4, gl.FLOAT, false, 40, 0);
+      gl.vertexAttribPointer(swarmAIncl, 4, gl.FLOAT, false, 40, 16);
+      gl.vertexAttribPointer(swarmAVisual, 2, gl.FLOAT, false, 40, 32);
 
-        gl.uniform2f(swarmURes, viewW, viewH);
-        gl.uniform1f(swarmUTime, time);
-        gl.uniform2f(swarmUPtr, pointer.x, pointer.y);
-        gl.uniform1f(swarmUDpr, dpr);
-        gl.uniform1f(swarmUTheme, currentTheme);
-        gl.uniform2f(swarmUViewAngles, dbg.viewYawDeg * DEG2RAD, dbg.viewPitchDeg * DEG2RAD);
-        gl.drawArrays(gl.POINTS, 0, dyson.swarmCount);
+      gl.uniform2f(swarmURes, viewW, viewH);
+      gl.uniform1f(swarmUTime, time);
+      gl.uniform2f(swarmUPtr, pointer.x, pointer.y);
+      gl.uniform1f(swarmUDpr, dpr);
+      gl.uniform2f(swarmUViewAngles, dbg.viewYawDeg * DEG2RAD, dbg.viewPitchDeg * DEG2RAD);
+      gl.drawArrays(gl.POINTS, 0, dyson.swarmCount);
 
-        // Pass 4: 5 depth-sorted Inner Solar System bodies (dedicated planet shader)
-        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-        gl.useProgram(planetProg);
-        setAttribMask(planetAttribMask);
-        gl.bindBuffer(gl.ARRAY_BUFFER, planetBuf);
-        gl.vertexAttribPointer(planetAPos, 4, gl.FLOAT, false, 20, 0);
-        gl.vertexAttribPointer(planetASize, 1, gl.FLOAT, false, 20, 16);
+      // Pass 4: 5 depth-sorted Inner Solar System bodies (dedicated planet shader)
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.useProgram(planetProg);
+      setAttribMask(planetAttribMask);
+      gl.bindBuffer(gl.ARRAY_BUFFER, planetBuf);
+      gl.vertexAttribPointer(planetAPos, 4, gl.FLOAT, false, 20, 0);
+      gl.vertexAttribPointer(planetASize, 1, gl.FLOAT, false, 20, 16);
 
-        gl.uniform2f(planetURes, viewW, viewH);
-        gl.uniform2f(planetUPtr, pointer.x, pointer.y);
-        gl.uniform1f(planetUDpr, dpr);
-        gl.uniform2f(planetUViewAngles, dbg.viewYawDeg * DEG2RAD, dbg.viewPitchDeg * DEG2RAD);
-        gl.uniform1f(planetUTheme, currentTheme);
-        gl.uniform1f(planetUTime, time);
-        gl.uniform1f(planetUNight, dbg.nightDetail);
-        gl.drawArrays(gl.POINTS, 0, PLANET_COUNT);
-      }
+      gl.uniform2f(planetURes, viewW, viewH);
+      gl.uniform2f(planetUPtr, pointer.x, pointer.y);
+      gl.uniform1f(planetUDpr, dpr);
+      gl.uniform2f(planetUViewAngles, dbg.viewYawDeg * DEG2RAD, dbg.viewPitchDeg * DEG2RAD);
+      gl.uniform1f(planetUTime, time);
+      gl.uniform1f(planetUNight, dbg.nightDetail);
+      gl.drawArrays(gl.POINTS, 0, PLANET_COUNT);
     };
 
     let rafId = 0;
@@ -1046,12 +1014,11 @@ export function StarfieldCanvas({ theme, paused, orbitDebug }: StarfieldCanvasPr
 
     const shouldKeepRunning = () => {
       if (document.hidden) return false;
-      const themeSettled = Math.abs(themeTargetRef.current - currentTheme) <= 0.002;
       const pointerSettled =
         Math.abs(pointer.tx - pointer.x) <= 0.0005 && Math.abs(pointer.ty - pointer.y) <= 0.0005;
       if (debugRef.current.autoAdvance) return true;
       if (!pausedRef.current && !reducedMotion) return true;
-      return !themeSettled || !pointerSettled;
+      return !pointerSettled;
     };
 
     const stopLoop = () => {
@@ -1075,13 +1042,6 @@ export function StarfieldCanvas({ theme, paused, orbitDebug }: StarfieldCanvasPr
 
       const dt = lastTs === 0 ? 0.016 : Math.min((now - lastTs) / 1000, 0.05);
       lastTs = now;
-
-      const themeDiff = themeTargetRef.current - currentTheme;
-      if (Math.abs(themeDiff) > 0.002) {
-        currentTheme += themeDiff * Math.min(1, dt * 8.0);
-      } else {
-        currentTheme = themeTargetRef.current;
-      }
 
       pointer.x += (pointer.tx - pointer.x) * Math.min(1, dt * 3.0);
       pointer.y += (pointer.ty - pointer.y) * Math.min(1, dt * 3.0);

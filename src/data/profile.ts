@@ -232,8 +232,6 @@ export const UI_COPY = {
     },
   },
   controls: {
-    switchThemeToLight: { zh: '樱花白昼', en: 'Sakura Daylight' },
-    switchThemeToDark: { zh: '深色星空', en: 'Starry Night' },
     pauseSky: { zh: '暂停星空', en: 'Pause sky' },
     playSky: { zh: '恢复星空', en: 'Resume sky' },
     switchLang: { zh: 'Switch to English', en: '切换为中文' },

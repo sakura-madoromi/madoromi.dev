@@ -1,4 +1,6 @@
 :root {
+  color-scheme: dark;
+
   --font-display: 'Shippori Mincho', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', Georgia, serif;
   --font-sans: 'Hanken Grotesk', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -15,10 +17,7 @@
   --container-max: 1120px;
   --gutter: clamp(1.25rem, 4vw, 2.5rem);
   --nav-height: 68px;
-}
 
-:root[data-theme='dark'] {
-  color-scheme: dark;
   --bg-void: #080b12;
   --bg-canvas: #0b0e16;
   --bg-surface: rgba(14, 18, 30, 0.46);
@@ -54,43 +53,4 @@
   --shadow-card-hover: 0 22px 46px -18px rgba(2, 4, 10, 0.74), inset 0 1px 0 rgba(255, 242, 247, 0.22);
   --selection-bg: rgba(230, 164, 181, 0.28);
   --selection-ink: #fff6f9;
-}
-
-:root[data-theme='light'] {
-  color-scheme: light;
-  --bg-void: #f3eff6;
-  --bg-canvas: #faf8fb;
-  --bg-surface: rgba(255, 255, 255, 0.62);
-  --bg-surface-solid: #ffffff;
-  --bg-surface-hover: rgba(255, 255, 255, 0.78);
-  --bg-sunken: rgba(236, 230, 242, 0.54);
-  --bg-nav: rgba(250, 248, 251, 0.68);
-
-  --border-subtle: rgba(156, 118, 138, 0.2);
-  --border-hairline: rgba(88, 76, 106, 0.11);
-  --border-strong: rgba(181, 95, 120, 0.42);
-  --border-sheen: rgba(120, 96, 128, 0.15);
-
-  --ink-primary: #1f1a28;
-  --ink-secondary: #534a62;
-  --ink-muted: #6f6580;
-
-  --accent-sakura: #b55f78;
-  --accent-sakura-strong: #94445c;
-  --accent-sakura-soft: rgba(181, 95, 120, 0.1);
-
-  --accent-orbit: #356a96;
-  --accent-orbit-soft: rgba(53, 106, 150, 0.1);
-
-  --accent-bough: #986d28;
-  --accent-bough-soft: rgba(152, 109, 40, 0.11);
-
-  --accent-pride-1: #c85d88;
-  --accent-pride-2: #7e61b5;
-  --accent-pride-3: #3d77b8;
-
-  --shadow-card: 0 16px 36px -22px rgba(42, 28, 56, 0.14), inset 0 -1px 0 rgba(120, 96, 128, 0.14);
-  --shadow-card-hover: 0 20px 44px -20px rgba(42, 28, 56, 0.2), inset 0 -1px 0 rgba(181, 95, 120, 0.22);
-  --selection-bg: rgba(181, 95, 120, 0.2);
-  --selection-ink: #1f1a28;
 }

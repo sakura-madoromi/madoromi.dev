@@ -44,7 +44,7 @@ Build-time RSS feed is emitted to `dist/rss.xml`.
 - Profile, projects, honors, license, and OpenPGP metadata: `src/data/profile.ts`
 - Public OpenPGP key: `public/pgp-key.asc`
 - Offline deep-space nebula baker: `scripts/bake_cosmos.rs` → `public/cosmos-dark.webp`
-- Color tokens (Starry Night & Sakura Daylight): `src/styles/tokens.css`
+- Color tokens (Starry Night): `src/styles/tokens.css`
 - WebGL starfield, Dyson swarm & inner Solar System: `src/components/StarfieldCanvas.tsx`
 
 ## Deployment (Cloudflare Pages)
