@@ -28,7 +28,7 @@ export const PROFILE = {
   name: 'Sakura Madoromi',
   handle: 'sakura-madoromi',
   domain: 'madoromi.dev',
-  avatarUrl: 'https://avatars.githubusercontent.com/u/166839046?v=4&s=160',
+  avatarUrl: '/avatar.webp',
   githubUrl: 'https://github.com/sakura-madoromi',
   email: 'sakuramadoromi@gmail.com',
   pgp: {
